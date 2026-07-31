@@ -1,9 +1,6 @@
 section .text
 global _start
 
-%define VAR_I rbp - 8
-%define VAR_X rbp - 16
-
 %macro print 2
     mov rax, 1
     mov rdi, 1
@@ -86,13 +83,16 @@ global _start
     mov qword[%1], %2
 %endmacro
 
-_start:
-    setup_stack 64
-
-    set VAR_I, 10
-    set VAR_X, 0x0A216968
-
-    print VAR_X,4 
+%macro define_vars 1-*
+    section .rodata
+    %assign %%i 8
+    %rep %0
+        %rotate 1
+        %define %1 rbp - %%i
+        %assign %%i %%i + 8
+    %endrep
+    section .text
+%endmacro
 
     push 0x0A
     print rsp, 1
