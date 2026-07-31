@@ -58,13 +58,17 @@ global _start
     sub rsp, %1
 %endmacro
 
-%macro save_stack 0
-    push rax
-    push rbx
-    push rcx
-    push rdx
-    push rdi
-    push rsi
+%macro str 2-* 
+    section .rodata
+        %1_str:
+            %rep %0 - 1
+                %rotate 1
+                db %1
+            %endrep
+            %rotate 1
+            db 0
+        %1_len equ $ - %1_str - 1
+    section .text
 %endmacro
 
 %macro get_stack 0
@@ -76,9 +80,12 @@ global _start
     pop rsi
 %endmacro
 
-%macro stack_cleanup 0
-    mov rsp, rbp
-    pop rbp
+%macro print_str 1
+    mov rax, 1
+    mov rdi, 1
+    lea rsi, [rel %1_str]
+    mov rdx, %1_len
+    syscall
 %endmacro
 
 %macro set 2
