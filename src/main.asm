@@ -71,13 +71,15 @@ global _start
     section .text
 %endmacro
 
-%macro get_stack 0
-    pop rax
-    pop rbx
-    pop rcx
-    pop rdx
-    pop rdi
-    pop rsi
+%macro add_case 2-*
+    section .rodata
+    %1:
+        %%table_start:
+        %rep %0 - 1
+            %rotate 1
+            dd %1 - %%table_start
+        %endrep
+    section .text
 %endmacro
 
 %macro print_str 1
@@ -88,8 +90,12 @@ global _start
     syscall
 %endmacro
 
-%macro set 2
-    mov qword[%1], %2
+%macro switch 2
+    mov rax, [%1]
+    lea rbx, [rel %2]
+    movsxd rcx, dword [rbx + rax * 4]
+    add rcx, rbx
+    jmp rcx
 %endmacro
 
 %macro define_vars 1-*
@@ -107,12 +113,23 @@ global _start
 mov qword [%1], %2
 %endmacro
 
-    loop:
+_start:
+    setup_stack 2*8
+    define_vars VAR_X, VAR_I
+    set VAR_X, 0
+    str greeting, "Hello, World!", 0x0A, "This is written in assembly!!!!", 0x0A
+    str message, "The length of the previous string is: "
+    add_case label_table, case0, case1, case2, case_done
+    switch VAR_X, label_table
+    case0:
+        print_str greeting
+        print_str message
+        set VAR_I, greeting_len
         print_int VAR_I
-        dec qword [VAR_I]
-        cmp qword[VAR_I], 0
-        jnz loop
-        
-
-    stack_cleanup
-    endwith 0
+        jmp case_done
+    case1:
+        endwith 1
+    case2:
+        endwith 2
+    case_done:
+        endwith 0
