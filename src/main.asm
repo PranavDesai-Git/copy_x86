@@ -1,10 +1,12 @@
+bits 64
+
 section .text
 global _start
 
 %macro print 2
     mov rax, 1
     mov rdi, 1
-    lea rsi, [%1]
+    lea rsi, [%1] 
     mov rdx, %2
     syscall
 %endmacro
@@ -15,7 +17,7 @@ global _start
     push r12
     push rdx
 
-    mov rax, qword[%1]
+    mov rax, qword [%1]
     mov rbx, 10
     mov r12, 0
 
@@ -94,8 +96,9 @@ global _start
     section .text
 %endmacro
 
-    push 0x0A
-    print rsp, 1
+%macro set 2
+mov qword [%1], %2
+%endmacro
 
     loop:
         print_int VAR_I
